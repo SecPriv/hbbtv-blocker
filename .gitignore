@@ -135,3 +135,10 @@ GitHub.sublime-settings
 !.vscode/launch.json 
 !.vscode/extensions.json 
 .history
+# HbbTV Blocker runtime output
+tool/tracking_domains_lists.json
+tool/dropped_packets.txt
+
+# Analysis output
+results/
+analysis/**/results/

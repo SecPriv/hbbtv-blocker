@@ -1,0 +1,25 @@
+# Hosts excluded from the "before consent" analysis of the Italian channels:
+# contacted by the Smart TV (Xiaomi Mi TV) itself, not by the HbbTV apps.
+# Use with: python3 05_extract_domains_before_consent.py --exclude tv_background_domains_italy.txt
+10.42.0.124
+10.42.0.147
+it.tv.global.mi.com
+es.tv.global.mi.com
+clients3.google.com
+connectivitycheck.gstatic.com
+www.gstatic.com
+mtalk.google.com
+play.googleapis.com
+play-fe.googleapis.com
+firebaseinstallations.googleapis.com
+android-safebrowsing.google.com
+app-measurement.com
+assets.androidtv.com
+data.mistat.intl.xiaomi.com
+mitv.tracking.intl.miui.com
+cdn.alsgp0.fds.api.mi-img.com
+cdn.awsde0-fusion.fds.api.mi-img.com
+ichnaea.netflix.com
+api-global.netflix.com
+nrdp.prod.cloud.netflix.com
+antv-28-xiaomi-mitvmssp2-412001200.api.amazonvideo.com

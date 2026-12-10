@@ -16,7 +16,7 @@ The following repository contains the code for the HbbTV Blocker presented at ND
 
 ## LASER
 
-We have further published a paper on the experimental aspects of our work at the Workshop on Learning from Authoritative Security Experiment Results (LASER), February 2023 (co-located with NDSS 2023). The pdf is available in this repository.
+We have further published a paper on the experimental aspects of our work at the Workshop on Learning from Authoritative Security Experiment Results (LASER), February 2023 (co-located with NDSS 2023). The pdf is available in [`docs/papers/`](docs/papers/).
 
 ### How to cite the paper:
 ```
@@ -30,17 +30,38 @@ We have further published a paper on the experimental aspects of our work at the
 }
 ```
 
-## How to run the tool
-The tool is based on Django; We adopt Python > v3. Please install with:
+## Repository layout
 
 ```
-$ python3 -m pip install Django
+tool/       the HbbTV Blocker: Django dashboard + iptables enforcement daemon
+analysis/   scripts used for the paper's traffic, survey and overhead analysis (see analysis/README.md)
+docs/       measurement guidelines for testing channels, and the paper PDFs
 ```
-Then run:
+
+## How to run the tool
+The TV must be connected to a Wi-Fi hotspot on the machine running the tool
+(see [`docs/measurement_guidelines.md`](docs/measurement_guidelines.md#network-setup)).
+Requires Python 3 and `tshark`. Install the dependencies with:
+
+```
+$ python3 -m pip install -r requirements.txt
+```
+Set the hotspot interface (`network_interface`) in `tool/hash_and_dates.json`, then from `tool/` start the dashboard:
 ```
 $ sudo python3 manage.py runserver
 ```
-And then navigate to: [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+and navigate to [http://127.0.0.1:8000/](http://127.0.0.1:8000/). In a second terminal, start the daemon that applies the dashboard's settings:
+```
+$ sudo python3 intercept.py
+```
+Press Ctrl+C to stop it; it removes the iptables rules it added.
+
+| File in `tool/` | Purpose |
+|---|---|
+| `config.json` | per-channel mode (`allow` / `noTrack` / `block`) and HTTP setting, written by the dashboard |
+| `blocklists/<Channel>.txt` | tracking domains blocked in `noTrack` mode (`*_full.txt`: all domains seen for that channel) |
+| `easylist.txt`, `pihole.txt` | generic tracker lists, refreshed weekly by `intercept.py` |
+| `hash_and_dates.json` | hotspot interface and date of the last list download |
 
 #### NOTE:
 Code is still under work in progress for clean-up and adaptation to new library versions. Some functionalities might be still broken, e.g., with older iptables versions it was possible to specify a domain pattern to block (removed in recent versions). If interested in more details or in the traffic PCAPs for the channels we analyzed, please contact us (contact information below).

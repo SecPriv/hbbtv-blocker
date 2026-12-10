@@ -1,14 +1,15 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 import json
-import os
 
-configuration_file = open("./config.json", "r")
+from firewall import CONFIG_FILE, drop_string_rule, iptables, network_interface
+
+configuration_file = open(CONFIG_FILE, "r")
 json_config = json.load(configuration_file)
 configuration_file.close()
 
 def set_config_http(http_value):
-    configuration_file = open("./config.json", "w")
+    configuration_file = open(CONFIG_FILE, "w")
     if http_value == 'allow_http':
         print("allow http")
         json_config["http_setting"] = "allow"
@@ -19,7 +20,7 @@ def set_config_http(http_value):
     configuration_file.close()
 
 def set_config_channels(broadcaster, mode):
-    configuration_file = open("./config.json", "w")
+    configuration_file = open(CONFIG_FILE, "w")
 
     json_config['channel_list'][broadcaster] = mode
 
@@ -29,7 +30,7 @@ def set_config_channels(broadcaster, mode):
 def set_default_config(default_config_value):
 
     if default_config_value == 'default_on':
-        configuration_file = open("./config.json", "w")
+        configuration_file = open(CONFIG_FILE, "w")
 
         for channel, mode in json_config['channel_list'].items():
             json_config['channel_list'][channel] = 'noTrack'
@@ -42,12 +43,12 @@ def set_default_config(default_config_value):
 #add new rule for new domain added in blocklist page
 def new_iprule(domain):
     print("New iprule added for " + domain)
-    os.system("iptables -A INPUT -i enx00e04c6945bb -m string --string \"" + domain + "\" --algo bm --to 65535 -j DROP")
+    iptables("-A", drop_string_rule("INPUT", domain, network_interface()))
 
 #remove rule previously added in blocklist page
 def delete_iprule(domain):
     print("Iprule deleted for " + domain)
-    os.system("iptables -D INPUT -i enx00e04c6945bb -m string --string \"" + domain + "\" --algo bm --to 65535 -j DROP")
+    iptables("-D", drop_string_rule("INPUT", domain, network_interface()))
 
 def index(request):
 
@@ -77,7 +78,7 @@ def index(request):
     context['previous_config'] = json_config['channel_list']
     context['http_config'] = json_config['http_setting']
 
-    conf_file = open("./config.json", "r")
+    conf_file = open(CONFIG_FILE, "r")
     json_plot_data = json.load(conf_file)
     conf_file.close()
 

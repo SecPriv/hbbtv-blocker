@@ -1,0 +1,4 @@
+Django          # tool: configuration dashboard
+pyshark         # tool + analysis: reading traffic (needs tshark installed)
+adblockparser   # tool + analysis: EasyList matching
+requests        # tool: weekly blocklist download
