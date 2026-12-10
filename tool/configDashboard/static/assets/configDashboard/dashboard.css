@@ -1,0 +1,145 @@
+/* HbbTV Blocker additions on top of Black Dashboard. Colors are the theme's own:
+   pink #e14eca, purple #ba54f5, red #fd5d93, teal #00f2c3, slate #344675. */
+
+:root {
+  --pink: #e14eca;
+  --purple: #ba54f5;
+  --red: #fd5d93;
+  --teal: #00f2c3;
+  --slate: #344675;
+  --text: rgba(255, 255, 255, 0.85);
+  --muted: rgba(255, 255, 255, 0.55);
+  --line: rgba(255, 255, 255, 0.08);
+  --surface: #1e1e2f;
+}
+body.white-content {
+  --text: #1d253b;
+  --muted: #6c757d;
+  --line: rgba(29, 37, 59, 0.1);
+  --surface: #f5f6fa;
+}
+
+/* ---------- layout & typography ---------- */
+
+.card .card-title { color: var(--text); font-weight: 400; margin-bottom: 4px; }
+.card .card-description { color: var(--muted); font-size: 0.875rem; }
+.card-header-split { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
+.navbar .navbar-brand { font-size: 1.1rem; text-transform: none; }
+.sidebar .nav li > a p { font-size: 0.8rem; }
+.sidebar .logo .logo-mini i { font-size: 1.1rem; position: relative; top: 2px; }
+.footer .copyright { float: none; text-align: right; color: var(--muted); }
+code { color: var(--pink); }
+
+/* ---------- theme toggle ---------- */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-left: auto; padding: 6px 14px; border-radius: 20px;
+  background: transparent; border: 1px solid var(--line); color: var(--text);
+  font-size: 0.8rem; cursor: pointer; transition: border-color .2s;
+}
+.theme-toggle:hover, .theme-toggle:focus-visible { border-color: var(--pink); outline: none; }
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.theme-toggle .icon-sun { display: inline; }
+.theme-toggle .icon-moon { display: none; }
+body.white-content .theme-toggle .icon-sun { display: none; }
+body.white-content .theme-toggle .icon-moon { display: inline; }
+
+/* ---------- summary tiles ---------- */
+.stat-card .card-body { padding: 20px 24px; }
+.stat-card .card-category { text-transform: uppercase; letter-spacing: .05em; font-size: 0.7rem; color: var(--muted); margin: 0; }
+.stat-value { line-height: 1.2; font-size: 2rem; font-weight: 600; margin: 6px 0 2px; color: var(--text); }
+.stat-value small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+.stat-hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.text-ok { color: var(--teal) !important; }
+.text-warn { color: var(--red) !important; }
+body.white-content .text-ok { color: #00b38f !important; }
+
+/* ---------- secure defaults ---------- */
+.secure-defaults { display: flex; align-items: center; gap: 12px; }
+.secure-defaults .btn { margin: 0; }
+.badge-secure {
+  background: rgba(0, 242, 195, 0.12); color: var(--teal);
+  border: 1px solid rgba(0, 242, 195, 0.4);
+  font-size: 0.75rem; font-weight: 600; padding: 8px 12px; text-transform: none;
+}
+body.white-content .badge-secure { color: #00a383; }
+[hidden] { display: none !important; }
+
+/* ---------- mode legend ---------- */
+.mode-legend { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 0.8rem; color: var(--muted); }
+.mode-legend strong, .mode-definitions dt { color: var(--text); font-weight: 600; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.dot-allow { background: var(--slate); }
+.dot-noTrack { background: linear-gradient(135deg, var(--pink), var(--purple)); }
+.dot-block { background: var(--red); }
+body.white-content .dot-allow { background: #8898aa; }
+
+/* ---------- channel list ---------- */
+.channel-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.channel-name { color: var(--text); font-size: 0.95rem; }
+.channel-subtitle { display: block; font-size: 0.75rem; color: var(--muted); }
+.setting-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.setting-row > div:first-child { flex: 1 1 360px; }
+
+/* ---------- segmented control ---------- */
+.mode-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 3px; background: var(--surface); }
+.mode-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.mode-switch label {
+  margin: 0; padding: 7px 16px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  font-size: 0.8rem; font-weight: 600; color: var(--muted) !important;
+  transition: background .15s, color .15s;
+}
+.mode-switch label:hover { color: var(--text) !important; }
+.mode-switch input:focus-visible + label { box-shadow: 0 0 0 2px var(--pink); }
+.mode-switch input:checked + label { color: #fff !important; }
+.mode-switch input:checked + label.mode-allow { background: var(--slate); }
+.mode-switch input:checked + label.mode-noTrack { background: linear-gradient(135deg, var(--pink), var(--purple)); box-shadow: 0 2px 10px rgba(225, 78, 202, 0.35); }
+.mode-switch input:checked + label.mode-block { background: var(--red); box-shadow: 0 2px 10px rgba(253, 93, 147, 0.35); }
+body.white-content .mode-switch input:checked + label.mode-allow { background: #8898aa; }
+
+/* ---------- chart ---------- */
+.channel-select { width: auto; min-width: 190px; height: 38px; }
+.channel-select, .channel-select:focus { background-color: var(--surface); color: var(--text); border-color: var(--line); }
+.channel-select option { background: var(--surface); color: var(--text); }
+.card-chart .chart-area { height: 260px; }
+
+/* ---------- blocklist ---------- */
+.add-domain { display: flex; gap: 12px; max-width: 560px; }
+.add-domain .form-control { height: 42px; color: var(--text); }
+.add-domain .btn { margin: 0; white-space: nowrap; }
+.form-error { color: var(--red); font-size: 0.8rem; min-height: 1.2em; margin: 6px 0 4px; }
+.domain-list { list-style: none; padding: 0; margin: 0; }
+.domain-list li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); color: var(--text); font-family: monospace; font-size: 0.9rem; }
+.domain-list .btn-icon { color: var(--muted); padding: 6px 10px; margin: 0; }
+.domain-list .btn-icon:hover, .domain-list .btn-icon:focus-visible { color: var(--red); }
+.card .empty-state, .empty-state { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.channel-blocklist { border-top: 1px solid var(--line); }
+.channel-blocklist summary { padding: 12px 0; cursor: pointer; color: var(--text); }
+.channel-blocklist summary:hover { color: var(--pink); }
+.channel-blocklist .count { color: var(--muted); font-size: 0.8rem; margin-left: 8px; }
+.channel-blocklist ul { columns: 2 220px; margin: 0 0 12px; padding-left: 20px; color: var(--muted); font-family: monospace; font-size: 0.85rem; }
+
+/* ---------- about ---------- */
+.about .card-body { max-width: 760px; color: var(--text); line-height: 1.7; }
+.about h5 { color: var(--text); margin: 24px 0 8px; font-weight: 600; }
+.about p { color: var(--text); }
+.mode-definitions dd { margin: 0 0 12px 22px; color: var(--muted); }
+
+/* ---------- toasts ---------- */
+.toast-area { position: fixed; right: 24px; bottom: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.app-toast {
+  padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 0.85rem;
+  background: #27293d; border-left: 4px solid var(--teal); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  animation: toast-in .2s ease-out; transition: opacity .4s;
+}
+.app-toast-warning { border-left-color: var(--pink); }
+.app-toast-error { border-left-color: var(--red); }
+.app-toast.hide { opacity: 0; }
+@keyframes toast-in { from { transform: translateY(10px); opacity: 0; } }
+
+/* ---------- small screens ---------- */
+@media (max-width: 575px) {
+  .mode-switch { width: 100%; }
+  .mode-switch label { flex: 1; text-align: center; padding: 7px 8px; }
+  .add-domain { flex-direction: column; }
+}

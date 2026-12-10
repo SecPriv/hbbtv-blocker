@@ -1,40 +1,40 @@
 {% extends "layouts/base.html" %}
 
-{% block title %} Configuration Dashboard {% endblock %}
-
-<!-- Specific Page CSS goes HERE  -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}About{% endblock %}
 
 {% block content %}
+<div class="card about">
+  <div class="card-header">
+    <h4 class="card-title">About HbbTV Blocker</h4>
+  </div>
+  <div class="card-body">
+    <p>HbbTV lets broadcasters run web apps on your Smart TV. These apps often start tracking what you
+      watch as soon as you switch to a channel, before you have accepted any privacy policy. HbbTV Blocker sits
+      between your TV and the Internet and filters this traffic.</p>
 
-<script>
-    window.onload = function (e) {
-        make_active("about")
-    }
+    <h5>How it works</h5>
+    <p>Your TV connects to a Wi-Fi hotspot on this computer. The blocker recognises which channel is on from the
+      domains its app contacts, and applies the mode you chose for that channel:</p>
+    <dl class="mode-definitions">
+      <dt><span class="dot dot-allow"></span>{{ modes.allow }}</dt>
+      <dd>Nothing is blocked. The app works exactly as the broadcaster intended.</dd>
+      <dt><span class="dot dot-noTrack"></span>{{ modes.noTrack }}</dt>
+      <dd>Known tracking domains for the channel are blocked (see <a href="/blocklist/">Blocklist</a>). The app
+        keeps working in most cases.</dd>
+      <dt><span class="dot dot-block"></span>{{ modes.block }}</dt>
+      <dd>All traffic of the channel is dropped. The HbbTV app will not work, but regular TV keeps working.</dd>
+    </dl>
+    <p><strong>Secure defaults</strong> set every channel to No tracking and block unencrypted HTTP traffic.</p>
 
-</script>
+    <h5>Running it</h5>
+    <p>The dashboard only saves your choices. To enforce them, <code>intercept.py</code> must be running as root
+      next to it; see the README.</p>
 
-<div class="row">
-    <div class="card ">
-        <div class="card-header">
-            <h2 class="card-title">About Page</h2>
-            <h6 class="card-title">Add description of HbbTV Blocker</h6>
-        </div>
-
-
-        <div class="card-body">
-            
-        </div>
-    </div>
+    <h5>Research</h5>
+    <p>HbbTV Blocker was presented in <em>I Still Know What You Watched Last Sunday: Privacy of the HbbTV Protocol
+      in the European Smart TV Landscape</em> (NDSS 2023).
+      <a href="https://www.ndss-symposium.org/ndss-paper/i-still-know-what-you-watched-last-sunday-privacy-of-the-hbbtv-protocol-in-the-european-smart-tv-landscape/"
+        target="_blank" rel="noopener">Read the paper</a>.</p>
+  </div>
 </div>
-
-
-{% endblock content %}
-
-<!-- Specific Page JS goes HERE  -->
-{% block javascripts %}
-
-<script>
-</script>
-
-{% endblock javascripts %}
+{% endblock %}

@@ -1,15 +1,15 @@
 {
     "http_setting": "block",
     "channel_list": {
-        "Rai": "noTrack",
+        "Rai": "allow",
         "Mediaset": "noTrack",
         "RadioKissKiss": "noTrack",
         "Sportitalia": "noTrack",
         "RDS": "noTrack",
         "RTL": "noTrack",
-        "Discovery": "allow",
+        "Discovery": "noTrack",
         "ParamountNetwork": "noTrack",
-        "Cairo": "allow"
+        "Cairo": "noTrack"
     },
     "blocked_requests": {
         "Rai": [
@@ -138,5 +138,6 @@
             0,
             0
         ]
-    }
+    },
+    "custom_domains": []
 }

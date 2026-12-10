@@ -1,37 +1,19 @@
 <div class="sidebar">
   <div class="sidebar-wrapper">
-
     <div class="logo">
-      <a target="_blank" href="https://www.creative-tim.com/product/black-dashboard-django"
-        class="simple-text logo-mini">
-        HD
-      </a>
-      <a target="_blank" href="https://www.creative-tim.com/product/black-dashboard-django"
-        class="simple-text logo-normal">
-        HbbTV Dashboard
-      </a>
+      <a href="/" class="simple-text logo-mini"><i class="tim-icons icon-tv-2"></i></a>
+      <a href="/" class="simple-text logo-normal">HbbTV Blocker</a>
     </div>
-
     <ul class="nav">
-      <li class="" id="about">
-        <a href="/about">
-          <i class="tim-icons icon-alert-circle-exc"></i>
-          <p>About</p>
-        </a>
+      <li class="{% if page == 'dashboard' %}active{% endif %}">
+        <a href="/"><i class="tim-icons icon-chart-pie-36"></i><p>Dashboard</p></a>
       </li>
-      <li class="" id="dashboard">
-        <a href="/">
-          <i class="tim-icons icon-chart-pie-36"></i>
-          <p>Dashboard</p>
-        </a>
+      <li class="{% if page == 'blocklist' %}active{% endif %}">
+        <a href="/blocklist/"><i class="tim-icons icon-lock-circle"></i><p>Blocklist</p></a>
       </li>
-      <li class="" id="blocklist_settings">
-        <a href="/blocklist">
-          <i class="tim-icons icon-align-center"></i>
-          <p>Blocklist Settings</p>
-        </a>
+      <li class="{% if page == 'about' %}active{% endif %}">
+        <a href="/about/"><i class="tim-icons icon-alert-circle-exc"></i><p>About</p></a>
       </li>
     </ul>
-
   </div>
 </div>

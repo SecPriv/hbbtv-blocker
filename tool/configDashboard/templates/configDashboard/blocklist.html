@@ -1,90 +1,50 @@
 {% extends "layouts/base.html" %}
+{% load static %}
 
-{% block title %} Configuration Dashboard {% endblock %}
-
-<!-- Specific Page CSS goes HERE  -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}Blocklist{% endblock %}
 
 {% block content %}
+<div class="card">
+  <div class="card-header">
+    <h4 class="card-title">Your blocked domains</h4>
+    <p class="card-description">Traffic mentioning these domains is dropped for every channel, whatever its mode.</p>
+  </div>
+  <div class="card-body">
+    <form class="add-domain" id="add-domain" autocomplete="off">
+      <input type="text" class="form-control" id="domain-input" placeholder="e.g. tracker.example.com"
+        aria-label="Domain to block" required>
+      <button type="submit" class="btn btn-primary"><i class="tim-icons icon-simple-add"></i> Block</button>
+    </form>
+    <p class="form-error" id="domain-error" role="alert"></p>
 
-<script>
-    window.onload = function (e) {
-        make_active("blocklist_settings")
-    }
-
-</script>
-
-<div class="row">
-    <div class="card ">
-        <div class="card-header">
-            <h2 class="card-title"> Blocked Domain List</h2>
-            <h6 class="card-title">Add here the domains you want to block</h6>
-
-
-            <button class="btn btn-link" id="search-button" data-toggle="modal" data-target="#searchModal"
-                style="display: inline-flex;">
-                <p>Click to Add: </p>
-                <i class="tim-icons icon-simple-add" style="padding-left: 6px; color: #e14eca;"></i>
-            </button>
-
-            <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog"
-                aria-labelledby="searchModal" style="display: none;" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content" style="margin: auto; width: 500px;">
-                        <div class="modal-header">
-                            <input type="text" class="form-control" id="inlineFormInputGroup"
-                                placeholder="INSERT DOMAIN">
-                            <button type="button" class="close" id="close_modal">
-                                <i class="tim-icons icon-upload"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table tablesorter " id="">
-                    <thead class=" text-primary">
-                        <tr>
-                            <th>
-                                Name
-                            </th>
-                            <th>
-                                Delete
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="table-body">
-                        <form id="form_blocklist_settings" name="form_blocklist_settings" method="POST" action="#">
-                            {% csrf_token %}
-                            <tr id="google-analytics">
-                                <td>
-                                    google-analytics.com
-                                </td>
-                                <td>
-                                    <button class="btn btn-link" id="google-analytics_delete" onclick="deleteRow(this.id)">
-                                        <i class="tim-icons icon-trash-simple" style="color: #e14eca; font: normal normal normal 1.5em/1 'Nucleo';"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </form>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    <ul class="domain-list" id="domain-list">
+      {% for domain in custom_domains %}
+      <li><span>{{ domain }}</span>
+        <button type="button" class="btn btn-link btn-icon remove-domain" data-domain="{{ domain }}" title="Unblock {{ domain }}" aria-label="Unblock {{ domain }}">
+          <i class="tim-icons icon-trash-simple"></i></button>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="empty-state" id="domain-empty" {% if custom_domains %}hidden{% endif %}>No custom domains yet.</p>
+  </div>
 </div>
 
+<div class="card">
+  <div class="card-header">
+    <h4 class="card-title">Built-in tracker lists</h4>
+    <p class="card-description">Blocked when a channel is set to <strong>No tracking</strong>.</p>
+  </div>
+  <div class="card-body">
+    {% for list in channel_lists %}
+    <details class="channel-blocklist">
+      <summary>{{ list.name }} <span class="count">{{ list.domains|length }} domain{{ list.domains|length|pluralize }}</span></summary>
+      <ul>{% for domain in list.domains %}<li>{{ domain }}</li>{% empty %}<li class="empty-state">No list for this channel.</li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
 
-{% endblock content %}
-
-<!-- Specific Page JS goes HERE  -->
 {% block javascripts %}
-
-<script>
-</script>
-
-{% endblock javascripts %}
+<script src="{% static 'assets/configDashboard/blocklist.js' %}"></script>
+{% endblock %}

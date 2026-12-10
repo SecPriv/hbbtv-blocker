@@ -1,397 +1,124 @@
 {% extends "layouts/base.html" %}
+{% load static %}
 
-{% block title %} Configuration Dashboard {% endblock %}
-
-<!-- Specific Page CSS goes HERE  -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}Dashboard{% endblock %}
 
 {% block content %}
 
-<script>
-  window.onload = function (e) {
-    set_previous_config()
-    set_previous_http()
-    make_active("dashboard")
-  }
-
-</script>
-
-<div style="display: none" id="plot_data" data-json="{{ plot_data }}"></div>
-<div style="display: none" id="previous_config" data-json="{{ previous_config }}"></div>
-<div style="display: none" id="http_config" data-json="{{ http_config }}"></div>
-
+<!-- Summary -->
 <div class="row">
-  <p class="blockquote blockquote-primary" style="width: 100%; text-align: center;">For more information concerning the features of the
-    dashboard, refer to the <a href="/about">About</a> page.
-  </p>
-</div>
-
-<div class="row">
-  <div class="card card-chart">
-    <div class="card-header ">
-      <div class="row">
-        <div class="text-left" style="width: 100%; margin-left: 20px; margin-right: 20px;">
-          <h2 class="card-title">Enable Default Secure Configuration</h2>
-          <p class="text-primary">By enabling the default configuration all channels will be set to No Tracking, thus
-            blocking all domains associated with tracking and profiling. Additionally, all plaintext, unencrypted (HTTP)
-            traffic will be blocked. The viewing experience might be altered to ensure security and privacy.</p>
-        </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <p class="card-category">Channels protected</p>
+        <h3 class="stat-value"><span id="stat-protected"></span><small> / {{ channels|length }}</small></h3>
+        <p class="stat-hint">set to No tracking or Block all</p>
       </div>
     </div>
-    <div class="card-body">
-      <form id="default_config" name="default_config" method="POST" action="#">
-        {% csrf_token %}
-        <div class="btn-group btn-group-toggle" style="margin-left: 10px;" data-toggle="buttons">
-          <label class="btn btn-sm btn-primary btn-simple" onclick="default_secure_config('default_on')"
-            id="default_on">
-            <input type="radio" name="options" checked value="default_yes">
-            <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Enable">Enable</span>
-          </label>
-          <label class="btn btn-sm btn-primary btn-simple active" onclick="default_secure_config('default_off')"
-            id="default_off">
-            <input type="radio" class="d-none d-sm-none" name="options" value="default_no">
-            <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Disable">Disable</span>
-          </label>
-        </div>
-      </form>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <p class="card-category">Unencrypted HTTP</p>
+        <h3 class="stat-value" id="stat-http"></h3>
+        <p class="stat-hint">plaintext traffic from the TV</p>
+      </div>
     </div>
   </div>
-</div>
-
-<div class="row">
-  <div class="card ">
-    <div class="card-header">
-      <h2 class="card-title"> Channel List</h2>
-      <h6 class="card-title">Available Modalities: Allow All (Allow), Block Tracking (No Track), Block All (Block)</h6>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table tablesorter " id="">
-          <thead class=" text-primary">
-            <tr>
-              <th>
-                Name
-              </th>
-              <th>
-                Permissions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <form id="channel_settings" name="channel_settings" method="POST" action="#">
-              {% csrf_token %}
-              <tr>
-
-                <td>
-                  Rai (Rai 1, Rai Premium)
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="rai_0"
-                      onclick="channel_config_submit('Rai', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rai_1"
-                      onclick="channel_config_submit('Rai', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rai_2"
-                      onclick="channel_config_submit('Rai', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  Mediaset (Canale 5, TGCOM24)
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="mediaset_0"
-                      onclick="channel_config_submit('Mediaset', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="mediaset_1"
-                      onclick="channel_config_submit('Mediaset', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="mediaset_2"
-                      onclick="channel_config_submit('Mediaset', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  Radio Kiss Kiss
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="rkk_0"
-                      onclick="channel_config_submit('RadioKissKiss', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rkk_1"
-                      onclick="channel_config_submit('RadioKissKiss', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rkk_2"
-                      onclick="channel_config_submit('RadioKissKiss', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  SportItalia
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="sportitalia_0"
-                      onclick="channel_config_submit('Sportitalia', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="sportitalia_1"
-                      onclick="channel_config_submit('Sportitalia', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="sportitalia_2"
-                      onclick="channel_config_submit('Sportitalia', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  RDS
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="rds_0"
-                      onclick="channel_config_submit('RDS', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rds_1"
-                      onclick="channel_config_submit('RDS', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rds_2"
-                      onclick="channel_config_submit('RDS', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  RTL
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="rtl_0"
-                      onclick="channel_config_submit('RTL', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rtl_1"
-                      onclick="channel_config_submit('RTL', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="rtl_2"
-                      onclick="channel_config_submit('RTL', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  Discovery (RealTime, MotorTrend)
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="discovery_0"
-                      onclick="channel_config_submit('Discovery', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="discovery_1"
-                      onclick="channel_config_submit('Discovery', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="discovery_2"
-                      onclick="channel_config_submit('Discovery', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  Paramount Network (Spike, Paramount)
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="paramount_0"
-                      onclick="channel_config_submit('ParamountNetwork', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="paramount_1"
-                      onclick="channel_config_submit('ParamountNetwork', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="paramount_2"
-                      onclick="channel_config_submit('ParamountNetwork', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  Cairo Communication (La7)
-                </td>
-                <td>
-                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                    <label class="btn btn-sm btn-primary btn-simple active" id="cairo_0"
-                      onclick="channel_config_submit('Cairo', 'allow');">
-                      <input type="radio" name="options" checked>
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="All">Allow</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="cairo_1"
-                      onclick="channel_config_submit('Cairo', 'noTrack');">
-                      <input type="radio" class="d-none d-sm-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="NoTrack">NoTrack</span>
-                    </label>
-                    <label class="btn btn-sm btn-primary btn-simple" id="cairo_2"
-                      onclick="channel_config_submit('Cairo', 'block');">
-                      <input type="radio" class="d-none" name="options">
-                      <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                    </label>
-                  </div>
-                </td>
-              </tr>
-            </form>
-          </tbody>
-        </table>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <p class="card-category">Blocked requests</p>
+        <h3 class="stat-value" id="stat-blocked"></h3>
+        <p class="stat-hint">total across all channels</p>
       </div>
     </div>
   </div>
 </div>
 
-<div class="row">
-  <div class="card card-chart">
-    <div class="card-header ">
-      <div class="row">
-        <div class="col-sm-6 text-left">
-          <h2 class="card-title">HTTP Settings</h2>
+<!-- Channel modes -->
+<div class="card">
+  <div class="card-header card-header-split">
+    <div>
+      <h4 class="card-title">Channel protection</h4>
+      <p class="card-description">Choose what each broadcaster's HbbTV app may send. Changes apply within a second.</p>
+    </div>
+    <div class="secure-defaults">
+      <span class="badge badge-secure" id="secure-badge">Secure defaults active</span>
+      <button type="button" class="btn btn-primary btn-sm" id="secure-button"
+        title="Set every channel to No tracking and block unencrypted HTTP">
+        <i class="tim-icons icon-lock-circle"></i> Apply secure defaults
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <ul class="mode-legend">
+      <li><span class="dot dot-allow"></span><strong>Allow all</strong>: no blocking</li>
+      <li><span class="dot dot-noTrack"></span><strong>No tracking</strong>: block the channel's known trackers (recommended)</li>
+      <li><span class="dot dot-block"></span><strong>Block all</strong>: drop all of its traffic; the HbbTV app stops working</li>
+    </ul>
+
+    <div class="channel-list">
+      {% for channel in channels %}
+      <div class="channel-row">
+        <div class="channel-name">
+          {{ channel.name }}
+          {% if channel.subtitle %}<span class="channel-subtitle">{{ channel.subtitle }}</span>{% endif %}
+        </div>
+        <div class="mode-switch" role="radiogroup" aria-label="Mode for {{ channel.name }}">
+          {% for mode, label in modes.items %}
+          <input type="radio" class="channel-mode" id="mode-{{ channel.key }}-{{ mode }}" name="mode-{{ channel.key }}"
+            value="{{ mode }}" data-channel="{{ channel.key }}" data-label="{{ label }}"
+            {% if channel.mode == mode %}checked{% endif %}>
+          <label for="mode-{{ channel.key }}-{{ mode }}" class="mode-{{ mode }}">{{ label }}</label>
+          {% endfor %}
         </div>
       </div>
-    </div>
-    <div class="card-body">
-      <table class="table tablesorter ">
-        <thead class=" text-primary">
-          <tr>
-            <th style="width: 60%;">
-              Allow incoming plaintext/unencrypted requests?
-            </th>
-            <th>
-              <form id="http_settings" name="http_settings" method="POST" action="#">
-                {% csrf_token %}
-                <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                  <label class="btn btn-sm btn-primary btn-simple active" onclick="http_config_submit('allow_http');"
-                    id="allow_http">
-                    <input type="radio" name="options" checked value="http_yes">
-                    <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Allow">Allow</span>
-                  </label>
-                  <label class="btn btn-sm btn-primary btn-simple" onclick="http_config_submit('block_http');"
-                    id="block_http">
-                    <input type="radio" class="d-none d-sm-none" name="options" value="http_no">
-                    <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block" title="Block">Block</span>
-                  </label>
-                </div>
-              </form>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-          </tr>
-        </tbody>
-      </table>
+      {% endfor %}
     </div>
   </div>
 </div>
 
-<div class="row">
-  <div class="card card-chart">
-    <div class="card-header ">
-      <div class="row">
-        <div class="col-sm-6 text-left">
-          <h2 class="card-title">Number of Blocked Requests per Channel</h2>
-        </div>
-
-      </div>
+<!-- HTTP -->
+<div class="card">
+  <div class="card-body setting-row">
+    <div>
+      <h4 class="card-title">Unencrypted HTTP traffic</h4>
+      <p class="card-description mb-0">HTTP requests can be read and modified by anyone on the network.
+        Blocking them protects your privacy, but some apps may fail to load.</p>
     </div>
-    <div class="card-body">
-      <div class="bootstrap-select" style="margin-bottom: 20px; margin-left: 50px;">
-        <select class="selectpicker" data-style="btn btn-primary" name="channels" id="channels"
-          style="color: rgb(82, 95, 127);" onchange="onChangeSelect()">
-          <option value="Rai">Rai</option>
-          <option value="Mediaset">Mediaset</option>
-          <option value="RadioKissKiss">RadioKissKiss</option>
-          <option value="Sportitalia">Sportitalia</option>
-          <option value="RDS">RDS</option>
-          <option value="RTL">RTL</option>
-          <option value="Discovery">Discovery</option>
-          <option value="ParamountNetwork">ParamountNetwork</option>
-          <option value="Cairo">Cairo</option>
-        </select>
-      </div>
-      <div class="chart-area" id="chart-area">
-        <canvas id="chartBig1"></canvas>
-      </div>
+    <div class="mode-switch" role="radiogroup" aria-label="Unencrypted HTTP traffic">
+      <input type="radio" class="http-mode" id="http-allow" name="http" value="allow" {% if not status.http_blocked %}checked{% endif %}>
+      <label for="http-allow" class="mode-allow">Allow</label>
+      <input type="radio" class="http-mode" id="http-block" name="http" value="block" {% if status.http_blocked %}checked{% endif %}>
+      <label for="http-block" class="mode-noTrack">Block</label>
     </div>
   </div>
 </div>
 
-{% endblock content %}
+<!-- Chart -->
+<div class="card card-chart">
+  <div class="card-header card-header-split">
+    <div>
+      <h4 class="card-title">Blocked requests per month</h4>
+      <p class="card-description">Counts stored in config.json</p>
+    </div>
+    <select class="form-control channel-select" id="chart-channel" aria-label="Channel shown in the chart">
+      <option value="">All channels</option>
+      {% for channel in channels %}<option value="{{ channel.key }}">{{ channel.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="card-body">
+    <div class="chart-area"><canvas id="blocked-chart"></canvas></div>
+  </div>
+</div>
 
-<!-- Specific Page JS goes HERE  -->
+{{ status|json_script:"initial-status" }}
+{{ blocked_requests|json_script:"blocked-requests" }}
+{{ channel_names|json_script:"channel-names" }}
+{% endblock %}
+
 {% block javascripts %}
-
-<script>
-  $(document).ready(function () {
-    // Javascript method's body can be found in assets/js/demos.js
-    demo.initDashboardPageCharts();
-
-  });
-</script>
-
-{% endblock javascripts %}
+<script src="{% static 'assets/js/plugins/chartjs.min.js' %}"></script>
+<script src="{% static 'assets/configDashboard/dashboard.js' %}"></script>
+{% endblock %}
